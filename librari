@@ -1,0 +1,189 @@
+class Book:
+    def __init__(self, name, avtor, year):
+        self.name = name
+        self.avtor = avtor
+        self.year = year
+        self.available = True
+        self.reader = None
+
+    def take(self, name_reader):
+        if self.available:
+            self.available = False
+            self.reader = name_reader
+            print(f'Book {self.name} taken by {name_reader}')
+        else:
+            print(f'Book {self.name} already taken by {self.reader}')
+
+    def ver(self):
+        if not self.available:
+            print(f'Book {self.name} returned by {self.reader}')
+            self.available = True
+            self.reader = None
+        else:
+            print(f'Book {self.name} is already in library')
+    
+    def information(self):
+        status = 'available' if self.available else f'at {self.reader}'
+        print(f'📘 "{self.name}" - {self.avtor} ({self.year}) - {status}')
+
+
+class Library:
+    def __init__(self, name):
+        self.name = name
+        self.books = []
+
+    def add_book(self, book):
+        self.books.append(book)
+        print(f'Book "{book.name}" added to library "{self.name}"')
+
+    def search_book(self, name):
+        for book in self.books:
+            if book.name.lower() == name.lower():
+                return book
+        return None
+    
+    def show_all_books(self):
+        print(f'\n📚 BOOKS IN LIBRARY "{self.name}":')
+        print('=' * 50)
+        if not self.books:
+            print('Library is empty')
+        else:
+            for book in self.books:
+                book.information()
+        print('=' * 50)
+
+    def show_available(self):
+        print('\n✅ AVAILABLE BOOKS:')
+        for book in self.books:
+            if book.available:
+                print(f'   - {book.name} ({book.avtor})')
+    
+    def show_issued(self):
+        print('\n📋 ISSUED BOOKS:')
+        for book in self.books:
+            if not book.available:
+                print(f'   - {book.name} ({book.avtor}) - taken by {book.reader}')
+
+
+class Reader:
+    def __init__(self, name):
+        self.name = name
+        self.take_books = []
+
+    def take_book(self, book):
+        if len(self.take_books) >= 3:
+            print(f'{self.name}, you already have 3 books. Return one first!')
+            return
+        
+        if book.available:
+            book.take(self.name)
+            self.take_books.append(book)
+        else:
+            print(f'Book "{book.name}" is unavailable')
+
+    def return_book(self, book):
+        if book in self.take_books:
+            book.ver()
+            self.take_books.remove(book)
+        else:
+            print(f'{self.name}, you don\'t have book "{book.name}"')
+
+    def show_my_books(self):
+        print(f'\n📚 {self.name}\'s BOOKS:')
+        if not self.take_books:
+            print('   No books at home')
+        else:
+            for book in self.take_books:
+                print(f'   - "{book.name}" by {book.avtor}')
+
+
+# Главная функция вне классов
+def main_menu():
+    my_library = Library('Read - City')
+
+    books = [
+        Book("Master and Margarita", "Bulgakov", 1967),
+        Book("Crime and Punishment", "Dostoevsky", 1866),
+        Book("War and Peace", "Tolstoy", 1869),
+        Book("Eugene Onegin", "Pushkin", 1833),
+        Book("Dead Souls", "Gogol", 1842)
+    ]
+
+    for book in books:
+        my_library.add_book(book)
+    
+    Anna = Reader('Anna')
+    Egor = Reader('Egor')
+
+    print('\n' + '=' * 50)
+    print('   WELCOME TO THE LIBRARY!')
+    print('=' * 50)
+
+    while True:
+        print('\nWhat do you want to do?')
+        print('1 - Show all books')
+        print('2 - Show available books')
+        print('3 - Show issued books')
+        print('4 - Take a book')
+        print('5 - Return a book')
+        print('6 - Show reader\'s books')
+        print('7 - Exit')
+
+        choice = input('Your choice: ')
+        
+        if choice == '7':
+            print('Goodbye! See you next time! 📚')
+            break
+        
+        elif choice == '1':
+            my_library.show_all_books()
+
+        elif choice == '2':
+            my_library.show_available()
+        
+        elif choice == '3':
+            my_library.show_issued()
+        
+        elif choice == '4':
+            name = input('Your name (Anna/Egor): ')
+            reader = Anna if name == 'Anna' else Egor if name == 'Egor' else None
+            if not reader:
+                print('Unknown reader!')
+                continue
+
+            book_name = input('Book name: ')
+            book = my_library.search_book(book_name)
+            if book:
+                reader.take_book(book)
+            else:
+                print(f'Book "{book_name}" not found')
+
+        elif choice == '5':
+            name = input('Your name (Anna/Egor): ')
+            reader = Anna if name == 'Anna' else Egor if name == 'Egor' else None
+            if not reader:
+                print('Unknown reader!')
+                continue
+
+            book_name = input('Book name: ')
+            book = my_library.search_book(book_name)
+            if book:
+                reader.return_book(book)
+            else:
+                print(f'Book "{book_name}" not found')
+
+        elif choice == '6':
+            name = input('Your name (Anna/Egor): ')
+            reader = Anna if name == 'Anna' else Egor if name == 'Egor' else None 
+            if reader:
+                reader.show_my_books()
+            else:
+                print('Unknown reader!')
+
+        else:
+            print('Invalid choice!')
+
+
+# Запуск программы
+if __name__ == '__main__':
+    main_menu()
